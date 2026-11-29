@@ -19,7 +19,7 @@ func WriteError(w http.ResponseWriter, status int, err error) {
 	})
 }
 
-func Read(r *http.Request, v any) error {
+func ReadJSON(r *http.Request, v any) error {
 	if err := json.NewDecoder(r.Body).Decode(v); err != nil {
 		return err
 	}

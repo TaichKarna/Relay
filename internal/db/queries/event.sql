@@ -1,14 +1,14 @@
--- name: createEvent :one
+-- name: CreateEvent :one
 INSERT INTO events ( event_definition_id, payload) VALUES
 ($1, $2) RETURNING *;
 
--- name: getAllEvents :many
+-- name: GetAllEvents :many
 SELECT * FROM events LIMIT $1 OFFSET $2;
 
--- name: getEventById :one
+-- name: GetEventById :one
 SELECT * FROM events WHERE event_id = $1;
 
--- name: getEventsByTechnicalName :one
+-- name: GetEventsByTechnicalName :one
 SELECT * FROM 
 events e
 JOIN event_definitions ed ON e.event_definition_id = ed.event_definition_id

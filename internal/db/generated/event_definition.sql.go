@@ -8,7 +8,7 @@ package repo
 import (
 	"context"
 
-	"github.com/jackc/pgx/v5/pgtype"
+	"github.com/google/uuid"
 )
 
 const createEventDefinition = `-- name: CreateEventDefinition :one
@@ -25,7 +25,7 @@ type CreateEventDefinitionParams struct {
 	EventParameters    []byte  `json:"event_parameters"`
 }
 
-func (q *Queries) CreateEventDefinition(ctx context.Context, arg CreateEventDefinitionParams) (pgtype.UUID, error) {
+func (q *Queries) CreateEventDefinition(ctx context.Context, arg CreateEventDefinitionParams) (uuid.UUID, error) {
 	row := q.db.QueryRow(ctx, createEventDefinition,
 		arg.EventName,
 		arg.EventTechnicalName,
@@ -33,7 +33,7 @@ func (q *Queries) CreateEventDefinition(ctx context.Context, arg CreateEventDefi
 		arg.EventDescription,
 		arg.EventParameters,
 	)
-	var event_definition_id pgtype.UUID
+	var event_definition_id uuid.UUID
 	err := row.Scan(&event_definition_id)
 	return event_definition_id, err
 }
@@ -83,7 +83,7 @@ SELECT event_definition_id, event_name, event_technical_name, event_category, ev
 WHERE event_definition_id = $1 LIMIT 1
 `
 
-func (q *Queries) GetEventDefinition(ctx context.Context, eventDefinitionID pgtype.UUID) (EventDefinition, error) {
+func (q *Queries) GetEventDefinition(ctx context.Context, eventDefinitionID uuid.UUID) (EventDefinition, error) {
 	row := q.db.QueryRow(ctx, getEventDefinition, eventDefinitionID)
 	var i EventDefinition
 	err := row.Scan(

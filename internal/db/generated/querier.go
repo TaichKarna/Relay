@@ -7,18 +7,18 @@ package repo
 import (
 	"context"
 
-	"github.com/jackc/pgx/v5/pgtype"
+	"github.com/google/uuid"
 )
 
 type Querier interface {
-	CreateEventDefinition(ctx context.Context, arg CreateEventDefinitionParams) (pgtype.UUID, error)
+	CreateEvent(ctx context.Context, arg CreateEventParams) (Event, error)
+	CreateEventDefinition(ctx context.Context, arg CreateEventDefinitionParams) (uuid.UUID, error)
 	GetAllEventDefinition(ctx context.Context, arg GetAllEventDefinitionParams) ([]EventDefinition, error)
-	GetEventDefinition(ctx context.Context, eventDefinitionID pgtype.UUID) (EventDefinition, error)
+	GetAllEvents(ctx context.Context, arg GetAllEventsParams) ([]Event, error)
+	GetEventById(ctx context.Context, eventID uuid.UUID) (Event, error)
+	GetEventDefinition(ctx context.Context, eventDefinitionID uuid.UUID) (EventDefinition, error)
 	GetEventDefinitionByTechnicalName(ctx context.Context, eventTechnicalName string) (EventDefinition, error)
-	createEvent(ctx context.Context, arg createEventParams) (Event, error)
-	getAllEvents(ctx context.Context, arg getAllEventsParams) ([]Event, error)
-	getEventById(ctx context.Context, eventID pgtype.UUID) (Event, error)
-	getEventsByTechnicalName(ctx context.Context, eventTechnicalName string) (getEventsByTechnicalNameRow, error)
+	GetEventsByTechnicalName(ctx context.Context, eventTechnicalName string) (GetEventsByTechnicalNameRow, error)
 }
 
 var _ Querier = (*Queries)(nil)

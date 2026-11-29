@@ -4,7 +4,7 @@ import (
 	"context"
 
 	repo "github.com/TaichKarna/Relay/internal/db/generated"
-	"github.com/jackc/pgx/v5/pgtype"
+	"github.com/google/uuid"
 )
 
 type EventDefinitionService struct {
@@ -31,6 +31,6 @@ func (ev *EventDefinitionService) getAllEventDefinition(ctx context.Context, arg
 	return ev.repo.GetAllEventDefinition(ctx, arg)
 }
 
-func (ev *EventDefinitionService) createEvent(ctx context.Context, arg repo.CreateEventDefinitionParams) (pgtype.UUID, error) {
+func (ev *EventDefinitionService) createEvent(ctx context.Context, arg repo.CreateEventDefinitionParams) (uuid.UUID, error) {
 	return ev.repo.CreateEventDefinition(ctx, arg)
 }

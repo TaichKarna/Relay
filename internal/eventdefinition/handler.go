@@ -25,7 +25,7 @@ func (h *EventDefinitionHandler) CreateEventDefintion(w http.ResponseWriter, r *
 
 	var eventDef repo.CreateEventDefinitionParams
 
-	err := jsonutils.Read(r, &eventDef)
+	err := jsonutils.ReadJSON(r, &eventDef)
 
 	if err != nil {
 		log.Println(err)

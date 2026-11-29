@@ -5,18 +5,19 @@
 package repo
 
 import (
+	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5/pgtype"
 )
 
 type Event struct {
-	EventID           pgtype.UUID        `json:"event_id"`
-	EventDefinitionID pgtype.UUID        `json:"event_definition_id"`
+	EventID           uuid.UUID          `json:"event_id"`
+	EventDefinitionID uuid.UUID          `json:"event_definition_id"`
 	Payload           []byte             `json:"payload"`
 	ReceivedAt        pgtype.Timestamptz `json:"received_at"`
 }
 
 type EventDefinition struct {
-	EventDefinitionID  pgtype.UUID        `json:"event_definition_id"`
+	EventDefinitionID  uuid.UUID          `json:"event_definition_id"`
 	EventName          string             `json:"event_name"`
 	EventTechnicalName string             `json:"event_technical_name"`
 	EventCategory      *string            `json:"event_category"`

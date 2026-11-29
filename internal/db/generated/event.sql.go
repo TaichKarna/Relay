@@ -8,20 +8,21 @@ package repo
 import (
 	"context"
 
+	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5/pgtype"
 )
 
-const createEvent = `-- name: createEvent :one
+const createEvent = `-- name: CreateEvent :one
 INSERT INTO events ( event_definition_id, payload) VALUES
 ($1, $2) RETURNING event_id, event_definition_id, payload, received_at
 `
 
-type createEventParams struct {
-	EventDefinitionID pgtype.UUID `json:"event_definition_id"`
-	Payload           []byte      `json:"payload"`
+type CreateEventParams struct {
+	EventDefinitionID uuid.UUID `json:"event_definition_id"`
+	Payload           []byte    `json:"payload"`
 }
 
-func (q *Queries) createEvent(ctx context.Context, arg createEventParams) (Event, error) {
+func (q *Queries) CreateEvent(ctx context.Context, arg CreateEventParams) (Event, error) {
 	row := q.db.QueryRow(ctx, createEvent, arg.EventDefinitionID, arg.Payload)
 	var i Event
 	err := row.Scan(
@@ -33,16 +34,16 @@ func (q *Queries) createEvent(ctx context.Context, arg createEventParams) (Event
 	return i, err
 }
 
-const getAllEvents = `-- name: getAllEvents :many
+const getAllEvents = `-- name: GetAllEvents :many
 SELECT event_id, event_definition_id, payload, received_at FROM events LIMIT $1 OFFSET $2
 `
 
-type getAllEventsParams struct {
+type GetAllEventsParams struct {
 	Limit  int32 `json:"limit"`
 	Offset int32 `json:"offset"`
 }
 
-func (q *Queries) getAllEvents(ctx context.Context, arg getAllEventsParams) ([]Event, error) {
+func (q *Queries) GetAllEvents(ctx context.Context, arg GetAllEventsParams) ([]Event, error) {
 	rows, err := q.db.Query(ctx, getAllEvents, arg.Limit, arg.Offset)
 	if err != nil {
 		return nil, err
@@ -67,11 +68,11 @@ func (q *Queries) getAllEvents(ctx context.Context, arg getAllEventsParams) ([]E
 	return items, nil
 }
 
-const getEventById = `-- name: getEventById :one
+const getEventById = `-- name: GetEventById :one
 SELECT event_id, event_definition_id, payload, received_at FROM events WHERE event_id = $1
 `
 
-func (q *Queries) getEventById(ctx context.Context, eventID pgtype.UUID) (Event, error) {
+func (q *Queries) GetEventById(ctx context.Context, eventID uuid.UUID) (Event, error) {
 	row := q.db.QueryRow(ctx, getEventById, eventID)
 	var i Event
 	err := row.Scan(
@@ -83,19 +84,19 @@ func (q *Queries) getEventById(ctx context.Context, eventID pgtype.UUID) (Event,
 	return i, err
 }
 
-const getEventsByTechnicalName = `-- name: getEventsByTechnicalName :one
+const getEventsByTechnicalName = `-- name: GetEventsByTechnicalName :one
 SELECT event_id, e.event_definition_id, payload, received_at, ed.event_definition_id, event_name, event_technical_name, event_category, event_description, event_parameters, created_at, updated_at FROM 
 events e
 JOIN event_definitions ed ON e.event_definition_id = ed.event_definition_id
 WHERE ed.event_technical_name = $1
 `
 
-type getEventsByTechnicalNameRow struct {
-	EventID             pgtype.UUID        `json:"event_id"`
-	EventDefinitionID   pgtype.UUID        `json:"event_definition_id"`
+type GetEventsByTechnicalNameRow struct {
+	EventID             uuid.UUID          `json:"event_id"`
+	EventDefinitionID   uuid.UUID          `json:"event_definition_id"`
 	Payload             []byte             `json:"payload"`
 	ReceivedAt          pgtype.Timestamptz `json:"received_at"`
-	EventDefinitionID_2 pgtype.UUID        `json:"event_definition_id_2"`
+	EventDefinitionID_2 uuid.UUID          `json:"event_definition_id_2"`
 	EventName           string             `json:"event_name"`
 	EventTechnicalName  string             `json:"event_technical_name"`
 	EventCategory       *string            `json:"event_category"`
@@ -105,9 +106,9 @@ type getEventsByTechnicalNameRow struct {
 	UpdatedAt           pgtype.Timestamptz `json:"updated_at"`
 }
 
-func (q *Queries) getEventsByTechnicalName(ctx context.Context, eventTechnicalName string) (getEventsByTechnicalNameRow, error) {
+func (q *Queries) GetEventsByTechnicalName(ctx context.Context, eventTechnicalName string) (GetEventsByTechnicalNameRow, error) {
 	row := q.db.QueryRow(ctx, getEventsByTechnicalName, eventTechnicalName)
-	var i getEventsByTechnicalNameRow
+	var i GetEventsByTechnicalNameRow
 	err := row.Scan(
 		&i.EventID,
 		&i.EventDefinitionID,
