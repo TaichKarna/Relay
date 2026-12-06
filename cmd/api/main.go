@@ -38,7 +38,7 @@ func main() {
 
 	defer db.Close()
 
-	app := application{
+	app := Application{
 		config: cfg,
 		db:     db,
 		logger: logger,
